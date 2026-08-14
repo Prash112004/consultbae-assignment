@@ -2,3 +2,6 @@ pandas
 sqlalchemy
 flask
 python-dotenv
+pytest
+av
+numpy

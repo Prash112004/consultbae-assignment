@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Audio Submissions</title>
+
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 40px auto;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow:
+                0 8px 30px rgba(
+                    0,
+                    0,
+                    0,
+                    0.08
+                );
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f8f8;
+        }
+
+        audio {
+            width: 200px;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>
+        Audio Submissions
+    </h1>
+
+    <a
+        class="back"
+        href="{{ url_for('main.upload_page') }}"
+    >
+        ← Upload another recording
+    </a>
+
+
+    {% if submissions %}
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Name
+                        </th>
+
+                        <th>
+                            Audio
+                        </th>
+
+                        <th>
+                            Duration
+                        </th>
+
+                        <th>
+                            Sample Rate
+                        </th>
+
+                        <th>
+                            Bitrate
+                        </th>
+
+                        <th>
+                            Loudness
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for submission in submissions %}
+
+                        <tr>
+
+                            <td>
+                                {{ submission.person.name }}
+                            </td>
+
+                            <td>
+
+                                <audio
+                                    controls
+                                >
+
+                                    <source
+                                        src="{{ url_for(
+                                            'main.serve_audio',
+                                            filename=submission.file_path.split('/')[-1]
+                                        ) }}"
+                                    >
+
+                                    Your browser does not support
+                                    audio playback.
+
+                                </audio>
+
+                            </td>
+
+                            <td>
+                                {{ submission.duration_seconds }} sec
+                            </td>
+
+                            <td>
+                                {{ submission.sample_rate_khz }} kHz
+                            </td>
+
+                            <td>
+                                {{ submission.bitrate_kbps }} kbps
+                            </td>
+
+                            <td>
+                                {{ submission.loudness_db }} dBFS
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+
+            No audio submissions yet.
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+
+</html>
