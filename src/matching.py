@@ -12,66 +12,84 @@ def match_person(
 
     1. Exact normalized email
     2. Exact normalized phone
-    3. Same normalized name + city
+    3. Unique normalized name + city
     4. No match
 
     Name alone is never enough for automatic merging.
     """
 
-    # --------------------------------
-    # 1. Email
-    # --------------------------------
+    # -------------------------------------------------
+    # 1. Exact email match
+    # -------------------------------------------------
 
     if email:
 
-        for person in existing_people:
+        email_matches = [
+            person
+            for person in existing_people
+            if person.email
+            and person.email == email
+        ]
 
-            if (
-                person.email
-                and person.email == email
-            ):
-                return person, "email", 1.0
+        if len(email_matches) == 1:
+            return email_matches[0], "email", 1.0
 
+        if len(email_matches) > 1:
+            return None, "ambiguous_email", 0.0
 
-    # --------------------------------
-    # 2. Phone
-    # --------------------------------
+    # -------------------------------------------------
+    # 2. Exact phone match
+    # -------------------------------------------------
 
     if phone:
 
-        for person in existing_people:
+        phone_matches = [
+            person
+            for person in existing_people
+            if person.phone
+            and person.phone == phone
+        ]
 
-            if (
-                person.phone
-                and person.phone == phone
-            ):
-                return person, "phone", 1.0
+        if len(phone_matches) == 1:
+            return phone_matches[0], "phone", 1.0
 
+        if len(phone_matches) > 1:
+            return None, "ambiguous_phone", 0.0
 
-    # --------------------------------
-    # 3. Name + city
-    # --------------------------------
+    # -------------------------------------------------
+    # 3. Unique name + city match
+    # -------------------------------------------------
 
     if name and city:
 
-        for person in existing_people:
-
-            same_name = (
-                person.normalized_name
-                and person.normalized_name == name
-            )
-
-            same_city = (
-                person.city
+        name_city_matches = [
+            person
+            for person in existing_people
+            if (
+                person.normalized_name == name
                 and person.city == city
             )
+        ]
 
-            if same_name and same_city:
-                return person, "name_city", 0.8
+        # Only merge if there is exactly one candidate.
+        if len(name_city_matches) == 1:
+            return (
+                name_city_matches[0],
+                "name_city",
+                0.8
+            )
 
+        # Multiple people with same name + city
+        # means we cannot safely decide.
+        if len(name_city_matches) > 1:
+            return (
+                None,
+                "ambiguous_name_city",
+                0.0
+            )
 
-    # --------------------------------
+    # -------------------------------------------------
     # 4. No match
-    # --------------------------------
+    # -------------------------------------------------
 
-    return None, None, 0.0
+    return None, "new_record", 0.0

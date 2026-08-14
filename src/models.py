@@ -75,6 +75,7 @@ class SourceRecord(Base):
 
     match_method = Column(String(100))
     match_confidence = Column(Float)
+    match_status = Column(String(50))
 
     person = relationship(
         "Person",

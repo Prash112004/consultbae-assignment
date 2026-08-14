@@ -1,7 +1,7 @@
 import pandas as pd
 from pathlib import Path
 
-from cleaning import (
+from src.cleaning import (
     clean_text,
     normalize_name,
     normalize_email,
